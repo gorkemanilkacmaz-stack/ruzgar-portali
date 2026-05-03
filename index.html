@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta name="google-site-verification" content="vWsJqRkKgCXrhPo04N1wUh5yGcyD293qh8hLJLUidaw" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rüzgar Enerjisi Veri Portalı | Türkiye Rüzgar Atlası</title>
+    <meta name="description" content="Türkiye'nin en rüzgarlı 10 ili, İzmir ve Afyonkarahisar karşılaştırmalı rüzgar verileri, WAsP analizleri, MGM istatistikleri ve Telegram bildirim sistemi.">
+    <meta name="keywords" content="rüzgar enerjisi, Türkiye rüzgar atlası, İzmir rüzgar, Afyonkarahisar rüzgar, WAsP, RES fizibilite">
+    <meta name="author" content="Görkem Anıl KAÇMAZ - Afyon Kocatepe Üniversitesi">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a2b3e 0%, #1a4a6f 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .main-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        /* Kart stilleri */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #1a5276;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+        h2 {
+            color: #1a5276;
+            margin: 20px 0 15px 0;
+            border-left: 5px solid #2196F3;
+            padding-left: 15px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1a5276;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #2196F3;
+            font-size: 14px;
+        }
+        .info-box-orange { background-color: #fff3e0; border-left-color: #FF9800; }
+        .info-box-green { background-color: #e8f5e9; border-left-color: #4CAF50; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        th {
+            background-color: #1a5276;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        td {
+            padding: 10px 8px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #f0f7fc; }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        .btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        .btn-izmir { background-color: #2196F3; }
+        .btn-izmir:hover { background-color: #0b7dda; transform: translateY(-3px); }
+        .btn-afyon { background-color: #FF9800; }
+        .btn-afyon:hover { background-color: #e68900; transform: translateY(-3px); }
+        .btn-compare { background-color: #4CAF50; }
+        .btn-compare:hover { background-color: #45a049; transform: translateY(-3px); }
+        .veri-alani {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            min-height: 400px;
+            border: 1px solid #e0e0e0;
+            margin-top: 20px;
+        }
+        .loading { text-align: center; padding: 50px; font-size: 18px; color: #666; }
+        .bildirim-kutusu {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #888;
+            border-top: 1px solid #ddd;
+            background: white;
+            border-radius: 0 0 20px 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinner { display: inline-block; font-size: 30px; animation: spin 1s linear infinite; }
+        @media (max-width: 768px) {
+            th, td { font-size: 11px; padding: 6px; }
+            h1 { font-size: 22px; }
+            .btn { padding: 10px 20px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <!-- ANA BAŞLIK -->
+    <div class="card">
+        <h1>🌬️ Rüzgar Enerjisi Veri Portalı</h1>
+        <div class="subtitle">
+            📊 Son 30 Yıl (1995-2025) MGM + WAsP + NASA + REPA Verileri | İzmir & Afyonkarahisar Karşılaştırma
+        </div>
+        <div class="info-box">
+            📌 <strong>Veri Kaynakları:</strong> Meteoroloji Genel Müdürlüğü (MGM), WAsP modellemeleri, NASA MERRA-2, Türkiye Rüzgar Enerjisi Potansiyeli Atlası (REPA), Global Wind Atlas 3.0.
+        </div>
+    </div>
+
+    <!-- TABLO 1: En Rüzgarlı 10 İl -->
+    <div class="card">
+        <h2>🏆 Türkiye'nin En Rüzgarlı 10 İli</h2>
+        <table>
+            <thead>
+                <tr><th>Sıra</th><th>İl</th><th>MGM (10m) m/s</th><th>WAsP 50m m/s</th><th>NASA Uydu m/s</th><th>REPA Sınıfı</th><th>Hakim Yön</th><th>Kapasite Faktörü</th></tr>
+            </thead>
+            <tbody>
+                <tr style="background-color:#fff3e0; font-weight:bold;"><td>1</td><td>🏆 Çanakkale</td><td>4.6</td><td>8.5</td><td>8.1</td><td>Sınıf 4</td><td>K</td><td>%42-48</td></tr>
+                <tr><td>2</td><td>İstanbul</td><td>4.5</td><td>8.2</td><td>7.9</td><td>Sınıf 4</td><td>KKD</td><td>%40-46</td></tr>
+                <tr><td>3</td><td>Balıkesir</td><td>4.3</td><td>7.8</td><td>7.5</td><td>Sınıf 4</td><td>KKD</td><td>%38-44</td></tr>
+                <tr><td>4</td><td>İzmir</td><td>4.2</td><td>7.8</td><td>7.5</td><td>Sınıf 4</td><td>KKD</td><td>%38-44</td></tr>
+                <tr><td>5</td><td>Tekirdağ</td><td>4.2</td><td>7.5</td><td>7.2</td><td>Sınıf 4</td><td>KKD</td><td>%36-42</td></tr>
+                <tr><td>6</td><td>Aydın</td><td>4.0</td><td>7.5</td><td>7.2</td><td>Sınıf 4</td><td>KKD</td><td>%36-42</td></tr>
+                <tr><td>7</td><td>Samsun</td><td>4.0</td><td>7.2</td><td>7.0</td><td>Sınıf 3</td><td>K</td><td>%34-40</td></tr>
+                <tr><td>8</td><td>Manisa</td><td>3.9</td><td>7.2</td><td>7.0</td><td>Sınıf 3</td><td>K</td><td>%34-40</td></tr>
+                <tr><td>9</td><td>Erzurum</td><td>3.8</td><td>7.0</td><td>6.7</td><td>Sınıf 3</td><td>G</td><td>%32-38</td></tr>
+                <tr><td>10</td><td>Afyonkarahisar</td><td>3.5</td><td>7.0</td><td>6.8</td><td>Sınıf 3</td><td>G</td><td>%32-38</td></tr>
+            </tbody>
+        </table>
+        <div class="info-box-green">
+            🏆 <strong>Değerlendirme:</strong> Türkiye'nin en yüksek rüzgar potansiyeline sahip ili <strong>Çanakkale</strong>'dir. WAsP 50m: 8.5 m/s ile yatırımlar için idealdir.
+        </div>
+    </div>
+
+    <!-- TABLO 2: Detaylı Karşılaştırma Butonları -->
+    <div class="card">
+        <div id="bildirimMesaji" class="bildirim-kutusu">✅ Telegram bildirimi gönderildi!</div>
+        <h2 style="text-align: center;">📍 İzmir & Afyonkarahisar Detaylı Analiz</h2>
+        <p style="text-align: center;">Aşağıdaki butonlara tıklayarak detaylı verileri görüntüleyin.<br>
+        <strong style="color:#4CAF50;">📱 Her tıklamada Telegram'a bildirim gider!</strong></p>
+        
+        <div class="btn-group">
+            <button class="btn btn-izmir" onclick="bildirimGonder('izmir')">🌊 İzmir Verileri</button>
+            <button class="btn btn-afyon" onclick="bildirimGonder('afyon')">⛰️ Afyonkarahisar Verileri</button>
+            <button class="btn btn-compare" onclick="bildirimGonder('compare')">📊 Karşılaştırmalı Analiz</button>
+        </div>
+
+        <div id="veriGosterge" class="veri-alani">
+            <div class="loading">⬆️ Yukarıdaki butonlardan birine tıklayınız ⬆️</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 - Afyon Kocatepe Üniversitesi | Elektrik Mühendisliği Bölümü<br>
+        Danışman: Dr. Öğr. Üyesi Fatih SERTTAŞ | Öğrenci: Görkem Anıl KAÇMAZ<br>
+        Kaynaklar: MGM, Global Wind Atlas 3.0, WAsP Analizleri, REPA, NASA MERRA-2
+    </div>
+</div>
+
+<script>
+    // ========= TELEGRAM BOT AYARLARI =========
+    const BOT_TOKEN = "7877241294:AAFNcN-xVWpIwNRCkDqsGvFBOKj6QnopthE";
+    const CHAT_ID = "5931771505";
+    
+    async function telegramBildirimGonder(sehir, butonMetni) {
+        try {
+            const tarih = new Date();
+            const mesaj = `🔔 RÜZGAR PORTALI TIKLAMA\n\n🌍 Site: Rüzgar Enerjisi Veri Portalı\n📍 Tıklanan: ${butonMetni}\n📊 Bölge: ${sehir}\n⏰ Zaman: ${tarih.toLocaleString('tr-TR')}`;
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: CHAT_ID, text: mesaj, parse_mode: 'HTML' })
+            });
+            return response.ok;
+        } catch(hata) { return false; }
+    }
+    
+    let sonBildirimZamani = 0;
+    
+    async function bildirimGonder(sehir) {
+        const suan = Date.now();
+        let butonMetni = "", sehirAdi = "";
+        if(sehir === 'izmir') { butonMetni = "🌊 İzmir Verileri"; sehirAdi = "İzmir"; }
+        else if(sehir === 'afyon') { butonMetni = "⛰️ Afyonkarahisar Verileri"; sehirAdi = "Afyonkarahisar"; }
+        else if(sehir === 'compare') { butonMetni = "📊 Karşılaştırmalı Analiz"; sehirAdi = "Karşılaştırma"; }
+        
+        if(suan - sonBildirimZamani >= 5000) {
+            sonBildirimZamani = suan;
+            const basarili = await telegramBildirimGonder(sehirAdi, butonMetni);
+            const kutu = document.getElementById('bildirimMesaji');
+            if(basarili) {
+                kutu.style.display = 'block';
+                kutu.style.backgroundColor = '#4CAF50';
+                kutu.innerHTML = '✅ Telegram bildirimi gönderildi!';
+                setTimeout(() => kutu.style.display = 'none', 3000);
+            }
+        }
+        gosterVeri(sehir);
+    }
+    
+    function gosterVeri(sehir) {
+        const container = document.getElementById('veriGosterge');
+        if(sehir === 'izmir') {
+            container.innerHTML = '<div class="loading"><span class="spinner">⏳</span><br>İzmir verileri yükleniyor...</div>';
+            setTimeout(() => {
+                container.innerHTML = `
+                    <h3 style="color:#2196F3;">🌊 İzmir İli Rüzgar Verileri (2005-2025)</h3>
+                    <table><tr><th>Parametre</th><th>Değer</th><th>Periyot</th></tr>
+                    <tr><td><b>Ortalama Sıcaklık</b></td><td>17.8 °C</td><td>1991-2020</td></tr>
+                    <tr style="background:#f2f2f2;"><td><b>Ortalama Rüzgar Hızı (10m)</b></td><td>4.2 m/s</td><td>1990-2020</td></tr>
+                    <tr><td><b>Yıllık Yağış</b></td><td>695 mm</td><td>1991-2020</td></tr>
+                    </table>
+                    <h4>💨 WAsP Analiz Sonuçları (50m)</h4>
+                    <table><tr><th>Lokasyon</th><th>Ortalama Rüzgar Hızı</th><th>Hakim Yön</th></tr>
+                    <tr><td><b>Çeşme</b></td><td>7.8-8.5 m/s</td><td>KKD</td></tr>
+                    <tr style="background:#f2f2f2;"><td><b>Karaburun</b></td><td>7.5-8.2 m/s</td><td>K</td></tr>
+                    <tr><td><b>Foça</b></td><td>7.2-7.9 m/s</td><td>KKD</td></tr>
+                    </table>
+                    <div class="info-box"><b>📈 Kapasite Faktörü Beklentisi:</b> %38-44</div>
+                `;
+            }, 300);
+        }
+        else if(sehir === 'afyon') {
+            container.innerHTML = '<div class="loading"><span class="spinner">⏳</span><br>Afyonkarahisar verileri yükleniyor...</div>';
+            setTimeout(() => {
+                container.innerHTML = `
+                    <h3 style="color:#FF9800;">⛰️ Afyonkarahisar İli Rüzgar Verileri (2005-2025)</h3>
+                    <div class="info-box-orange"><b>📌 Kurulu rüzgar gücü 350 MW'a ulaşmıştır.</b></div>
+                    <table><tr><th>Parametre</th><th>Değer</th><th>Periyot</th></tr>
+                    <tr><td><b>Ortalama Sıcaklık</b></td><td>11.4 °C</td><td>1991-2020</td></tr>
+                    <tr style="background:#f2f2f2;"><td><b>Ortalama Rüzgar Hızı (10m)</b></td><td>3.5 m/s</td><td>1990-2020</td></tr>
+                    <tr><td><b>Rakım</b></td><td>1001 m</td><td>-</td></tr>
+                    </table>
+                    <h4>💨 WAsP Analiz Sonuçları (50m)</h4>
+                    <table><tr><th>Lokasyon</th><th>Ortalama Rüzgar Hızı</th><th>Hakim Yön</th></tr>
+                    <tr><td><b>Sultandağları Zirve</b></td><td>7.5-8.0 m/s</td><td>GGB</td></tr>
+                    <tr style="background:#f2f2f2;"><td><b>Emirdağları Zirve</b></td><td>7.0-7.8 m/s</td><td>G</td></tr>
+                    </table>
+                    <div class="info-box-orange"><b>📈 Kapasite Faktörü Beklentisi:</b> %36-39<br><small>⚠️ Yüksek rakım nedeniyle hava yoğunluğu düşüktür, enerji üretimi %10-15 daha az olabilir.</small></div>
+                `;
+            }, 300);
+        }
+        else if(sehir === 'compare') {
+            container.innerHTML = '<div class="loading"><span class="spinner">⏳</span><br>Karşılaştırma yükleniyor...</div>';
+            setTimeout(() => {
+                container.innerHTML = `
+                    <h3 style="color:#4CAF50;">🔄 İzmir vs Afyonkarahisar Karşılaştırması</h3>
+                    <table><tr><th>Parametre</th><th>İzmir</th><th>Afyonkarahisar</th></tr>
+                    <tr><td><b>Ortalama Sıcaklık</b></td><td>17.8 °C</td><td>11.4 °C</td></tr>
+                    <tr style="background:#f2f2f2;"><td><b>Ortalama Rüzgar Hızı (10m)</b></td><td>4.2 m/s</td><td>3.5 m/s</td></tr>
+                    <tr><td><b>Ortalama Rakım</b></td><td>0-150 m</td><td>1000-1200 m</td></tr>
+                    <tr style="background:#f2f2f2;"><td><b>Kapasite Faktörü</b></td><td>%38-44</td><td>%33-39</td></tr>
+                    <tr><td><b>WAsP 50m Maksimum</b></td><td>8.5 m/s (Çeşme)</td><td>8.0 m/s (Sultandağı)</td></tr>
+                    </table>
+                    <div class="info-box-green"><b>💡 Sonuç:</b> İzmir düşük risk-yüksek verim, Afyon ise yüksek potansiyel fakat rakım kaynaklı verim düşüşü.</div>
+                `;
+            }, 300);
+        }
+    }
+</script>
+</body>
+</html>
